@@ -38,8 +38,44 @@ def uzdot_jautajumus(jautajumi):
     return punkti
 
 
+def ielasit_rezultatus(cels):
+    """Nolasa iepriekšējos rezultātus vai atgriež tukšu sarakstu."""
+    try:
+        with open(cels, "r", encoding="utf-8") as fails:
+            return json.load(fails)
+    except FileNotFoundError:
+        return []
+
+
+def saglabat_rezultatus(cels, rezultati):
+    """Saglabā labākos rezultātus JSON failā."""
+    with open(cels, "w", encoding="utf-8") as fails:
+        json.dump(rezultati, fails, indent=4, ensure_ascii=False)
+
+
+def pec_punktiem(ieraksts):
+    """Atgriež spēlētāja punktus rezultātu kārtošanai."""
+    return ieraksts["punkti"]
+
+
 jautajumi = ielasit_jautajumus("dati/jautajumi_66.csv")
 print(f"Ielādēti {len(jautajumi)} jautājumi.")
 vards = input("Tavs vārds: ").strip()
 punkti = uzdot_jautajumus(jautajumi)
 print(f"{vards}, tev ir {punkti} no {len(jautajumi)} punktiem.")
+
+rezultati = ielasit_rezultatus("dati/rezultati_66.json")
+rezultati.append({"vards": vards, "punkti": punkti})
+rezultati.sort(key=pec_punktiem, reverse=True)
+rezultati = rezultati[:5]
+saglabat_rezultatus("dati/rezultati_66.json", rezultati)
+
+print("TOP 5:")
+summa = 0
+for vieta, ieraksts in enumerate(rezultati, 1):
+    print(f"{vieta}. {ieraksts['vards']} - {ieraksts['punkti']}")
+    summa += ieraksts["punkti"]
+
+# Dalām ar ierakstu skaitu, jo sākumā var būt mazāk par piecām spēlēm.
+videjais = summa / len(rezultati)
+print(f"Vidēji: {videjais:.1f}")
